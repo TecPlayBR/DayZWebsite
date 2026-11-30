@@ -1505,14 +1505,18 @@ $config['mercado_pago'] = $mpCfg;
             }
         }
     }
-    header('Location: ' . \App\SteamAuth::loginUrl($siteUrl));
+    // Sem a barra do fim: o callback confere o return_to com rtrim(site_url) + /auth/steam/callback.
+    // Um site_url terminado em "/" mandava "//auth/..." e o login de todos quebraria.
+    header('Location: ' . \App\SteamAuth::loginUrl(rtrim($siteUrl, '/')));
     exit;
 });
 
 \App\Router::get('/auth/steam/callback', function() use ($config) {
     // PHP transforma "openid.X" em "openid_X" no $_GET
     $params = $_GET;
-    $steamId = \App\SteamAuth::verifyCallback($params);
+    // Mesmo endereco que o /auth/steam mandou pra Steam como return_to.
+    $siteUrl = $config['site_url'] ?? ('http://' . $_SERVER['HTTP_HOST']);
+    $steamId = \App\SteamAuth::verifyCallback($params, rtrim($siteUrl, '/') . '/auth/steam/callback');
     if (!$steamId) {
         \App\View::display('pages.auth_error', ['config' => $config, 'msg' => 'Não foi possível verificar seu login Steam. Tente novamente.']);
         return;
@@ -2697,7 +2701,9 @@ $collectDashboardData = function() {
         'Metodo Pagto','Status','MP Payment ID','Entregue em','Termos aceitos em'
     ], ';');
     foreach ($rows as $r) {
-        fputcsv($out, [
+        // csv_seguro: o nome vem da Steam (o jogador escolhe). "=HYPERLINK(...)" virava formula
+        // no Excel de quem abre a planilha. Mesmo tratamento do export do ECA.
+        fputcsv($out, array_map('csv_seguro', [
             $r['id'], $r['created_at'], $r['steam_id'], $r['display_name'] ?? '',
             $r['package_id'], $r['coins_base'], $r['coins_bonus'], $r['coins_total'],
             number_format((float)$r['price_brl'], 2, ',', ''),
@@ -2706,7 +2712,7 @@ $collectDashboardData = function() {
             $r['mp_payment_id'] ?? '',
             $r['delivered_at'] ?? '',
             $r['terms_accepted_at'] ?? '',
-        ], ';');
+        ]), ';');
     }
     fclose($out);
     exit;
@@ -4187,6 +4193,9 @@ $BRAND_SLOTS = [
     }
     $hash = password_hash($newPass, PASSWORD_BCRYPT);
     \App\Database::query("UPDATE admin_users SET password_hash = ? WHERE id = ?", [$hash, (int)$id]);
+    // Trocar a senha derruba as outras sessoes desse admin (Auth::sessaoAindaValida). Se foi
+    // a propria senha, esta sessao continua.
+    if ((int)$id === (int)(\App\Auth::user()['id'] ?? 0)) \App\Auth::renovarMarcaSenha($hash);
     header('Location: /admin/team?ok=password');
     exit;
 });

@@ -72,6 +72,7 @@ class Auth {
             'id'            => (int)$user['id'],
             'username'      => $user['username'],
             'role'          => $user['role'] ?? 'super_admin',
+            'senha'         => self::marcaSenha((string) ($user['password_hash'] ?? '')),
             'login_at'      => time(),
             'last_activity' => time(),
         ];
@@ -111,9 +112,46 @@ class Auth {
         return in_array('*', $perms, true) || in_array($area, $perms, true);
     }
 
+    /**
+     * Marca curta da senha atual (pedaco do sha256 do hash). Guardada na sessao no login:
+     * se a senha do admin mudar, a marca deixa de bater e a sessao antiga cai.
+     */
+    private static function marcaSenha(string $hash): string {
+        return substr(hash('sha256', $hash), 0, 16);
+    }
+
+    /**
+     * Confere NO BANCO se o admin desta sessao ainda existe, com a mesma senha, e copia o
+     * papel atual pra sessao. Antes o papel ficava congelado do login: admin apagado,
+     * rebaixado ou com a senha trocada seguia com o acesso antigo enquanto usasse o painel
+     * (o TTL de inatividade renova a cada clique), e podia ate criar outro admin pra si.
+     * Sessao aberta antes desta versao (sem marca) ganha a marca agora, sem derrubar ninguem.
+     */
+    public static function sessaoAindaValida(): bool {
+        $u = self::user();
+        if (!is_array($u) || empty($u['id'])) return false;
+        $row = Database::fetchOne("SELECT role, password_hash FROM admin_users WHERE id = ? LIMIT 1", [(int) $u['id']]);
+        if (!$row) return false;
+        $marca = self::marcaSenha((string) ($row['password_hash'] ?? ''));
+        if (isset($u['senha']) && !hash_equals((string) $u['senha'], $marca)) return false;
+        $_SESSION[self::SESSION_KEY]['role']  = $row['role'] ?? 'super_admin';
+        $_SESSION[self::SESSION_KEY]['senha'] = $marca;
+        return true;
+    }
+
+    /** Depois que o PROPRIO admin troca a senha, a sessao dele continua valendo. */
+    public static function renovarMarcaSenha(string $novoHash): void {
+        if (self::check()) $_SESSION[self::SESSION_KEY]['senha'] = self::marcaSenha($novoHash);
+    }
+
     public static function requireAdmin(): void {
         if (!self::check()) {
             header('Location: /admin/login');
+            exit;
+        }
+        if (!self::sessaoAindaValida()) {
+            self::logout();
+            header('Location: /admin/login?expired=1');
             exit;
         }
         // Timeout por inatividade: se passou do TTL desde a última ação, expira a sessão.

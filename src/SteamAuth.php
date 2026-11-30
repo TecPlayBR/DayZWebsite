@@ -39,9 +39,17 @@ class SteamAuth {
      * Valida o callback do Steam OpenID. Retorna o SteamID64 se ok, null se falha.
      * SEGURANCA: NUNCA confie no claimed_id direto da URL - sempre revalida no Steam.
      */
-    public static function verifyCallback(array $params): ?string {
+    public static function verifyCallback(array $params, ?string $expectedReturnTo = null): ?string {
         // Confere mode esperado
         if (($params['openid_mode'] ?? '') !== 'id_res') return null;
+
+        // A resposta tem que ter sido emitida PARA ESTE SITE. Sem isto, a resposta assinada
+        // que a Steam deu a outro site (ex.: um site de outro servidor onde a vitima fez
+        // login) passava no check_authentication e logava o atacante na conta da vitima aqui.
+        if ($expectedReturnTo !== null && !self::returnToConfere($params, $expectedReturnTo)) {
+            error_log('SteamAuth: return_to de outro site recusado');
+            return null;
+        }
 
         // Extrai SteamID do claimed_id
         $claimedId = $params['openid_claimed_id'] ?? '';
@@ -76,6 +84,18 @@ class SteamAuth {
             return null;
         }
         return $steamId;
+    }
+
+    /**
+     * O return_to da resposta e o nosso callback (igual, ou seguido de "?...") e esta entre
+     * os campos assinados (OpenID 2.0, secao 10.1). Sem rede: da pra testar sozinho.
+     */
+    public static function returnToConfere(array $params, string $expectedReturnTo): bool {
+        $rt = (string) ($params['openid_return_to'] ?? '');
+        if ($expectedReturnTo === '' || $rt === '') return false;
+        if ($rt !== $expectedReturnTo && !str_starts_with($rt, $expectedReturnTo . '?')) return false;
+        $assinados = explode(',', (string) ($params['openid_signed'] ?? ''));
+        return in_array('return_to', $assinados, true) && in_array('claimed_id', $assinados, true);
     }
 
     /** Salva SteamID na sessao */
