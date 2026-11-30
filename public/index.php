@@ -473,7 +473,8 @@ $config['mercado_pago'] = $mpCfg;
     }
 
     $top = \App\Database::fetchAll(
-        "SELECT steam_id, display_name, total_spent_brl, coins, last_seen_at
+        // Sem `coins`: o saldo e do dono da conta, igual ao /player (visitante nunca recebe saldo).
+        "SELECT steam_id, display_name, total_spent_brl, last_seen_at
            FROM players
           WHERE total_spent_brl > 0
           ORDER BY total_spent_brl DESC
