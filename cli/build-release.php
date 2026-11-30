@@ -49,6 +49,9 @@ $excludeDirs = [
     'storage/logs',
     'storage/ratelimit',
     'storage/server-status',
+    // Chave que cifra o segredo do login em duas etapas: e de CADA instalacao (gitignored).
+    // Se entrasse no ZIP, todo cliente receberia a mesma chave, que qualquer outro cliente tem.
+    'storage/keys',
     // Imagens de seed da galeria (cliente pode subir as dele depois)
 ];
 
@@ -67,6 +70,8 @@ $excludeFiles = [
 $excludePatterns = [
     '#\.zip$#i',                     // ZIPs anteriores
     '#\.sql$#i',                     // Dumps SQL (exceto schema.sql)
+    '#\.sql\.(gz|bz2)$#i',           // Dumps SQL compactados
+    '#^/cli/conformidade-[^/]+/#',   // Backup que o cli/conformidade.py baixa de um cliente
     '#\.log$#i',                     // Logs
     '#\.swp$#',                      // Vim swap
     '#~$#',                          // Backup do editor
@@ -91,20 +96,32 @@ $forceIncludePatterns = [
 ];
 
 // ============ COLETA OS ARQUIVOS ============
+// So entra o que esta VERSIONADO no git (o mesmo conjunto que o repositorio publico ja mostra).
+// Antes o script varria a pasta inteira e levava pro ZIP de todo cliente o que o .gitignore
+// segura fora do git: notas internas (CLAUDE.md, PRODUCT.md, .impeccable/, NOTAS-INTERNAS.md),
+// imagem e tema de cliente (assets/img/events, custom, theme.override.css) e a chave das duas
+// etapas (storage/keys). Lista de exclusao nao acompanha arquivo novo; a lista do git acompanha.
+// Sem git, o script PARA em vez de cair na varredura antiga.
 $files = [];
 $rootReal = realpath($ROOT);
 
-$it = new RecursiveIteratorIterator(
-    new RecursiveDirectoryIterator($rootReal, RecursiveDirectoryIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::SELF_FIRST
-);
+$gitSaida = [];
+$gitRc = 1;
+@exec('git -c core.quotepath=off -C ' . escapeshellarg($rootReal) . ' ls-files 2>&1', $gitSaida, $gitRc);
+if ($gitRc !== 0 || !$gitSaida) {
+    fwrite(STDERR, "ERRO: nao consegui listar os arquivos versionados (git ls-files).\n"
+        . ($gitSaida ? 'git disse: ' . $gitSaida[0] . "\n" : '')
+        . "Rode este script dentro do clone do repositorio, com o git instalado.\n"
+        . "Ele nao empacota a pasta inteira de proposito: ela tem arquivo local que nao pode ir pro cliente.\n");
+    exit(1);
+}
 
 $skipped = 0;
-foreach ($it as $f) {
-    $abs = $f->getPathname();
-    $rel = ltrim(str_replace('\\', '/', substr($abs, strlen($rootReal))), '/');
-
-    if ($f->isDir()) continue; // ZipArchive cria diretórios sob demanda
+foreach ($gitSaida as $rel) {
+    $rel = ltrim(str_replace('\\', '/', trim($rel)), '/');
+    if ($rel === '') continue;
+    $abs = $rootReal . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    if (!is_file($abs)) { $skipped++; continue; } // apagado na pasta e ainda no indice
 
     // Skip se está dentro de uma pasta excluída
     $skip = false;

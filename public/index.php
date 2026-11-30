@@ -754,7 +754,7 @@ $config['mercado_pago'] = $mpCfg;
 \App\Router::get('/api/deliver-boxes.php', function() use ($config) {
     header('Content-Type: application/json; charset=utf-8');
     $token = $_GET['token'] ?? '';
-    if (!hash_equals((string)($config['agent_token'] ?? ''), (string)$token)) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
+    if (!agent_token_confere($config, $token)) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
     $n = \App\Boxes::deliverPending(100);
     echo json_encode(['ok' => true, 'delivered' => $n]);
 });
@@ -765,7 +765,7 @@ $config['mercado_pago'] = $mpCfg;
 // o cron só deixa o placar de clã mais ao vivo e o congelamento/premiação mais pontuais.
 \App\Router::get('/api/cron.php', function() use ($config) {
     header('Content-Type: application/json; charset=utf-8');
-    if (!hash_equals((string)($config['agent_token'] ?? ''), (string)($_GET['token'] ?? ''))) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
+    if (!agent_token_confere($config, $_GET['token'] ?? '')) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
     $out = ['ok' => true];
     try { \App\ClanEvent::tick(); } catch (\Throwable $e) {}
     try { $out['clan_stats_synced'] = \App\ClanEvent::refreshAllActive(); } catch (\Throwable $e) { $out['clan_stats_synced'] = null; }
@@ -3176,7 +3176,7 @@ $REWARD_CATEGORIES = [
 // Cron de premiação automática. Token = agent_token. Chamar a cada hora no host.
 \App\Router::get('/api/award-rewards.php', function() use ($config) {
     header('Content-Type: application/json; charset=utf-8');
-    if (!hash_equals((string)($config['agent_token'] ?? ''), (string)($_GET['token'] ?? ''))) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
+    if (!agent_token_confere($config, $_GET['token'] ?? '')) { http_response_code(401); echo json_encode(['error' => 'unauthorized']); return; }
     if (!\App\Rewards::shouldAutoAward()) { echo json_encode(['ok' => true, 'skipped' => true, 'reason' => 'fora de cadencia ou ja premiado']); return; }
     $res = \App\Rewards::award();
     echo json_encode(['ok' => (bool)($res['ok'] ?? false), 'label' => $res['label'] ?? null, 'paid' => count($res['paid'] ?? [])]);

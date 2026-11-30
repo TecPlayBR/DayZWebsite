@@ -277,6 +277,21 @@ if (!function_exists('detect_image_mime')) {
     }
 }
 
+if (!function_exists('agent_token_confere')) {
+    /**
+     * Confere o ?token= das rotas de cron (/api/cron.php, /api/deliver-boxes.php,
+     * /api/award-rewards.php) contra o agent_token do config.
+     *
+     * Token VAZIO no config = rota FECHADA. hash_equals('', '') devolve true, entao a comparacao
+     * pura deixava qualquer um chamar /api/cron.php sem token num site com agent_token vazio.
+     * Os endpoints do mod (getcoins/postcoins) ja recusavam token vazio; agora o cron tambem.
+     */
+    function agent_token_confere(array $config, $recebido): bool {
+        $esperado = (string) ($config['agent_token'] ?? '');
+        return $esperado !== '' && is_string($recebido) && hash_equals($esperado, $recebido);
+    }
+}
+
 if (!function_exists('ensure_writable_dir')) {
     /**
      * Garante que um diretório existe E é gravável pelo PHP - inclusive em hosts que

@@ -70,3 +70,7 @@ composer.lock
 # O repo e PUBLICO: estes arquivos NUNCA podem ser versionados.
 NOTAS-INTERNAS.md
 *.local.md
+
+# Backup que o cli/conformidade.py baixa do FTP de um cliente antes de atualizar (--aplicar).
+# E arquivo do site do cliente: nao vai pro repositorio publico nem pro ZIP.
+cli/conformidade-*/
