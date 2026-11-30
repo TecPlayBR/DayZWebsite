@@ -154,7 +154,6 @@ if ($mode === 'gameplay') {
                             <th style="width: 60px;">#</th>
                             <th>Jogador</th>
                             <th>Total investido</th>
-                            <th class="hide-mobile">Saldo atual</th>
                             <th class="hide-mobile">Última atividade</th>
                         </tr>
                     </thead>
@@ -167,7 +166,6 @@ if ($mode === 'gameplay') {
                                     <div class="rank-steamid"><?= e(substr($p['steam_id'], 0, 8) . '...' . substr($p['steam_id'], -4)) ?></div>
                                 </td>
                                 <td class="rank-spent">R$ <?= number_format((float)$p['total_spent_brl'], 2, ',', '.') ?></td>
-                                <td class="hide-mobile"><?= number_format((int)$p['coins'], 0, ',', '.') ?> moedas</td>
                                 <td class="hide-mobile rank-time"><?= e(time_ago($p['last_seen_at'] ?? null, 'nunca conectou')) ?></td>
                             </tr>
                         <?php endforeach; ?>
