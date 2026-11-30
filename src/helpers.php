@@ -668,10 +668,11 @@ if (!function_exists('csv_seguro')) {
     /**
      * Neutraliza injecao de formula em CSV: valor que comeca com =, +, - ou @ vira formula
      * no Excel/LibreOffice ao abrir. Um apostrofo na frente faz ele ser lido como texto.
+     * TAB e CR no comeco tambem (lista da OWASP): a planilha pode descartar o espaco e ler o resto.
      */
     function csv_seguro($v): string {
         $s = (string) $v;
-        return ($s !== '' && strpbrk($s[0], '=+-@') !== false) ? "'" . $s : $s;
+        return ($s !== '' && strpbrk($s[0], "=+-@\t\r") !== false) ? "'" . $s : $s;
     }
 }
 

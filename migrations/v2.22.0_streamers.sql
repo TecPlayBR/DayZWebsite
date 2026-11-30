@@ -18,11 +18,7 @@ CREATE TABLE IF NOT EXISTS streamers (
     INDEX idx_active (active, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Seed do primeiro streamer (Hardo) - fotos ja copiadas pro assets.
-INSERT INTO streamers (code, name, bio, avatar_url, photos_json, featured, active, sort_order)
-SELECT 'HARDO', 'Hardo',
-       'Streamer parceiro do servidor. Apoie o Hardo usando o codigo dele - suas compras ajudam ele direto.',
-       '/assets/img/streamers/hardo.webp',
-       '["/assets/img/streamers/hardo-1.webp","/assets/img/streamers/hardo-2.webp"]',
-       1, 1, 0
-WHERE NOT EXISTS (SELECT 1 FROM streamers WHERE code = 'HARDO');
+-- Sem streamer pre-cadastrado: cada site cadastra os seus em /admin/streamers.
+-- Antes esta migration semeava, em TODO site novo, o streamer parceiro de um servidor so,
+-- com foto e o selo "Streamer Oficial" na home. Site ja instalado nao muda (a migration so
+-- roda uma vez), o dono confere em /admin/streamers.

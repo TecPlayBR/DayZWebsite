@@ -378,9 +378,8 @@ $urlPadrao = ($_POST['site_url'] ?? '')
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="assets/img/tecplay.png">
 <title>Instalação · DayZ Website Template</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Fontes do proprio site: o Google Fonts mandava o IP de quem abre esta tela para fora. -->
+<link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 /* Cores LITERAIS de proposito: esta tela nao carrega o theme.css do site.
    Paleta = identidade Tecplay (roxo #a855f7 + dourado #facc15). */

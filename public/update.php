@@ -132,8 +132,8 @@ function mig_titulo(string $arquivo): string {
 <meta name="robots" content="noindex, nofollow">
 <title>Atualização · DayZ Website Template</title>
 <link rel="icon" type="image/png" href="assets/img/tecplay.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Fontes do proprio site: o Google Fonts mandava o IP de quem abre esta tela para fora. -->
+<link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 /* Mesma identidade do install.php, e cores LITERAIS pelo mesmo motivo:
    esta tela nao carrega o theme.css do site. */
