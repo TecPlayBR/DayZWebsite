@@ -3410,7 +3410,16 @@ $REWARD_CATEGORIES = [
 \App\Router::post('/admin/pages/{id}/delete', function($id) use ($config) {
     \App\Auth::requireCan('pages');
     if (!\App\Csrf::check()) { header('Location: /admin?err=csrf'); exit; }
+    // Apagar tambem guarda o texto em page_versions, como a edicao. Antes o papel Editor apagava
+    // Termos, Privacidade ou Reembolso e o texto que os jogadores aceitaram sumia sem copia
+    // (a Politica promete versoes anteriores a pedido).
+    try {
+        \App\Database::query("INSERT INTO page_versions (slug, body_ptbr, body_enus, motivo, saved_by)
+                              SELECT slug, body_ptbr, body_enus, 'apagada no painel', ? FROM pages WHERE id = ?",
+                             [(string) (\App\Auth::user()['username'] ?? 'admin'), (int)$id]);
+    } catch (\Throwable $e) { error_log('[pages] historico nao gravado ao apagar (migration 3.8.0 pendente?): ' . $e->getMessage()); }
     \App\Database::query("DELETE FROM pages WHERE id = ?", [(int)$id]);
+    \App\AuditLog::record('page.deleted', 'page', (string) (int) $id);
     header('Location: /admin/pages?ok=1');
     exit;
 });
