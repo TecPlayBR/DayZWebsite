@@ -1,6 +1,6 @@
 <?php
 /**
- * 20/10/2026, ordem do Bryan depois do caso de um menor de 15 anos que comprou um servidor: a tela /idade exige
+ * 20/10/2026, regra da empresa: a tela /idade exige
  * uma caixa propria em que a pessoa declara ter 18 anos ou mais e confirma e comprova ser maior de idade. A caixa e
  * conferida no SERVIDOR (o `required` do navegador se pula com um POST na mao) nos dois caminhos que dao status de
  * adulto: declarar (data de nascimento) e verificar (CPF).

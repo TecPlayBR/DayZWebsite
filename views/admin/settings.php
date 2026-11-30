@@ -40,7 +40,7 @@
         <div style="margin-top: 1rem; display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
             <div>
                 <label style="display:block; font-size:0.85rem; color:var(--bone); margin-bottom:0.3rem;">IP público</label>
-                <input type="text" name="server_ip" value="<?= e($settings['server_ip'] ?? '') ?>" placeholder="ex: 177.10.108.239" style="width:100%; padding:0.65rem; background:var(--bg-0); border:1px solid var(--border); color:var(--bone); font-family:var(--font-mono);">
+                <input type="text" name="server_ip" value="<?= e($settings['server_ip'] ?? '') ?>" placeholder="ex: 203.0.113.10" style="width:100%; padding:0.65rem; background:var(--bg-0); border:1px solid var(--border); color:var(--bone); font-family:var(--font-mono);">
             </div>
             <div>
                 <label style="display:block; font-size:0.85rem; color:var(--bone); margin-bottom:0.3rem;">Porta</label>
@@ -416,7 +416,7 @@
                 Anonimizar nome dos jogadores (recomendado - LGPD)
             </label>
             <p style="font-size: 0.78rem; color: var(--dim); margin: 0.3rem 0 0;">
-                Liga: <code>B*****m comprou 100 moedas</code>. Desliga: <code>BryanPaim comprou 100 moedas</code>.
+                Liga: <code>S**********e comprou 100 moedas</code>. Desliga: <code>Sobrevivente comprou 100 moedas</code>.
             </p>
         </div>
 

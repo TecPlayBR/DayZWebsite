@@ -74,7 +74,7 @@ class AgeGate
      * se comportam igual). null = nada a avisar. 'sem_chave' = ha caixa ativa e ninguem
      * consegue abrir; 'falhando' = o fornecedor falhou 3+ vezes em 24 h. Sem caixa ativa, a
      * falta de chave nao afeta ninguem e o dono nao e incomodado.
-     * (02/10/2026: o Danoninho-Z ficou 6 dias sem chave e o painel so dizia "em transicao".)
+     * (02/10/2026: um site ficou 6 dias sem chave e o painel so dizia "em transicao".)
      */
     public static function avisoPainel(string $modo, bool $temChave, int $caixasAtivas, int $falhas24h): ?string
     {

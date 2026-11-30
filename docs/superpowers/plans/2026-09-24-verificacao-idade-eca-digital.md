@@ -1888,6 +1888,6 @@ Expected: tudo como descrito; prints salvos em `D:\Tecplay\00-Geral\eca-staging-
 Run: `python D:\Tecplay\00-Geral\scripts-uteis-claude\criar-release.py` (prévia) e depois `--aplicar` quando a árvore estiver limpa e empurrada.
 Expected: tag `v3.3.0` e release publicado com as notas do CHANGELOG.
 
-- [ ] **Step 5: Deploy no NomadeZ e no Danoninho-Z**
+- [ ] **Step 5: Deploy nos sites dos clientes**
 
-Mesma lista de arquivos do Step 2, pelo layout de cada hospedagem (memória `reference-deploy-layout-hospedagem`: NomadeZ usa `public_html/` no lugar de `public/`). Rodar `/update.php` em cada um. No NomadeZ, o cliente cadastra a chave do FlagCheck e muda o modo para `verificado`. Avisar a Matriz para atualizar a página do produto.
+Mesma lista de arquivos do Step 2, pelo layout de cada hospedagem (alguns usam `public_html/` no lugar de `public/`). Rodar `/update.php` em cada um. No site do cliente que pediu, ele cadastra a chave do FlagCheck e muda o modo para `verificado`. Avisar a Matriz para atualizar a página do produto.

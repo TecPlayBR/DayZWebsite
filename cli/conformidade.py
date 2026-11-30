@@ -3,7 +3,7 @@
 POR QUE ISTO EXISTE
 -------------------
 Os clientes DERIVAM do template com o tempo, e eu descobri isso por acidente: o
-`bot-integration.php` do Nomade-Z e o `Settings.php`/`index.php` do Danoninhoz estavam uma
+`bot-integration.php` de um cliente e o `Settings.php`/`index.php` de outro estavam uma
 release atras. Descobrir por acidente significa que, quando eu subo um arquivo novo que
 depende de outro, o cliente quebra. Aconteceu duas vezes num dia:
 
