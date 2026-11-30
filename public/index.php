@@ -284,7 +284,7 @@ $config['mercado_pago'] = $mpCfg;
     foreach ($rows as $r) {
         $name = trim($r['display_name'] ?? '') ?: 'Sobrevivente';
         if ($anonymize) {
-            // "BryanPaim" → "B******m"
+            // "Sobrevivente" → "S**********e"
             $len = mb_strlen($name);
             if ($len <= 2) {
                 $name = mb_substr($name, 0, 1) . str_repeat('*', max(2, $len));
@@ -5065,7 +5065,7 @@ $BRAND_SLOTS = [
     // Por isso as URLs terminam em "&steamid=" - o mod completa com o ID do jogador.
     $apiGet  = $publicUrl . '/api/getcoins.php?token=' . $tok . '&steamid=';
     $apiPost = $publicUrl . '/api/postcoins.php?token=' . $tok . '&steamid=';
-    // 20/10/2026: Sparda de agosto le Api_Get/Api_Post (codigo conferido); o Config.json do SETORZ (outubro) tem
+    // 20/10/2026: Sparda de agosto le Api_Get/Api_Post (codigo conferido); o Config.json de um cliente (outubro) tem
     // GetAPI/PostAPI. O mod ignora chave desconhecida: o bloco leva os dois pares e serve pras duas versoes.
     $jsonSnippet = "\"EnableWebsiteAPI\": 1,\n\"Api_Get\": \"" . $apiGet . "\",\n\"Api_Post\": \"" . $apiPost . "\",\n\"GetAPI\": \"" . $apiGet . "\",\n\"PostAPI\": \"" . $apiPost . "\"";
 

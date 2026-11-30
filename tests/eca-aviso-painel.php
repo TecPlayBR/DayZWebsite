@@ -1,7 +1,7 @@
 <?php
 /**
  * Aviso do painel quando ninguem consegue abrir caixa (3.9.1, 02/10/2026).
- * Num site com caixas ativas, o Danoninho-Z ficou 6 dias sem a chave do fornecedor de
+ * Num site com caixas ativas, o site ficou 6 dias sem a chave do fornecedor de
  * verificacao. Desde a 3.6.0 a caixa diaria tambem exige CPF, entao NINGUEM abria caixa
  * (o jogador via "verificacao indisponivel"). O painel so dizia "ECA Digital em transicao",
  * em amarelo; no modo Verificado sem chave nao dizia nada. E com chave no modo Declaracao
@@ -111,7 +111,7 @@ namespace {
     if (!str_contains($eca, 'caixas fechadas até colar a chave e mudar para Verificado')) ok('/admin/eca nao diz que Declaracao com chave fecha as caixas'); else falha('/admin/eca diz que Declaracao fecha caixas mesmo com chave');
     $iSem = strpos($eca, '!$tem_chave'); $iConf = strpos($eca, '· conforme');
     if ($iSem !== false && $iConf !== false && $iSem < $iConf && str_contains($eca, 'ninguém abre caixa')) ok('/admin/eca so diz "conforme" com chave; sem chave diz que ninguem abre caixa');
-    else falha('/admin/eca mostra "conforme" no modo Verificado sem chave', 'foi assim que o Danoninho-Z ficou 6 dias');
+    else falha('/admin/eca mostra "conforme" no modo Verificado sem chave', 'foi assim que um site ficou 6 dias');
     if (preg_match('/border-left:3px solid <\?= \$tem_chave && \$modo === \'verificado\' \? \'var\(--moss\)\'/', $eca)) ok('borda verde do cartao de modo so com chave'); else falha('cartao de modo fica verde no Verificado sem chave');
 
     echo "\n" . str_repeat('-', 62) . "\n";

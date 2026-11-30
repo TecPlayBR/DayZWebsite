@@ -276,8 +276,8 @@ Curtos, sem juridiquês, e cada um com versão em `stringtable` como o resto do 
 ## 10. Entrega
 
 - Versão **3.3.0**. Migration `v3.3.0_eca_digital.sql` idempotente, aplicada pelo `/update.php`.
-- Ordem: staging da Hostinger com chave sandbox do FlagCheck, depois NomadeZ (cliente que pediu),
-  depois Danoninho-Z.
+- Ordem: staging da Hostinger com chave sandbox do FlagCheck, depois o cliente que pediu,
+  depois os demais.
 - O 3.2.8 dos formulários do admin passa a ser **3.3.1**, porque esta versão já mexe nas telas.
 - Comunicado aos clientes: um parágrafo no CHANGELOG. Ao jogador, a própria página `/idade`
   explica o que mudou e o que é guardado (cada site pode complementar na Central de Ajuda).

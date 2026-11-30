@@ -1,7 +1,7 @@
 <?php
 /**
  * 20/10/2026: o Sparda de agosto le Api_Get/Api_Post (codigo do Sparda_Store_Server.pbo conferido, classe
- * DataConfigStore). O Config.json do SETORZ (outubro) traz GetAPI/PostAPI e outras chaves novas: pode ser versao
+ * DataConfigStore). O Config.json de um cliente (outubro) traz GetAPI/PostAPI e outras chaves novas: pode ser versao
  * mais nova. O mod ignora chave desconhecida, entao o bloco leva OS DOIS pares e serve pras duas versoes.
  * Trava: um bloco so com os dois pares, sem "versao antiga", e a tela manda apagar as linhas de API antigas.
  * Rodar: php tests/sparda-bloco-duas-versoes.php
