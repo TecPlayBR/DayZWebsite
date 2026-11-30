@@ -48,9 +48,9 @@ if ($e) {
     <form method="POST" action="/admin/streamers/save" enctype="multipart/form-data" class="adm-grid-2" style="max-width:760px;" data-adm-form>
         <?= \App\Csrf::field() ?>
         <?php if ($e): ?><input type="hidden" name="id" value="<?= (int)$e['id'] ?>"><?php endif; ?>
-        <?= admin_campo(['label' => 'Código do streamer', 'name' => 'code', 'value' => (string) ($e['code'] ?? ''), 'required' => true, 'attrs' => 'maxlength="40"', 'placeholder' => 'EX: HARDO',
+        <?= admin_campo(['label' => 'Código do streamer', 'name' => 'code', 'value' => (string) ($e['code'] ?? ''), 'required' => true, 'attrs' => 'maxlength="40"', 'placeholder' => 'EX: NOMEDOSTREAMER',
             'hint' => 'É o que o jogador digita em "Apoie seu Streamer". Vira maiúsculo. Não é o cupom de desconto.']) ?>
-        <?= admin_campo(['label' => 'Nome exibido', 'name' => 'name', 'value' => (string) ($e['name'] ?? ''), 'required' => true, 'attrs' => 'maxlength="80"', 'placeholder' => 'Hardo',
+        <?= admin_campo(['label' => 'Nome exibido', 'name' => 'name', 'value' => (string) ($e['name'] ?? ''), 'required' => true, 'attrs' => 'maxlength="80"', 'placeholder' => 'Nome do streamer',
             'hint' => 'Aparece na home (se em destaque) e na página do streamer.']) ?>
         <div class="adm-span-2"><?= admin_campo(['label' => 'Bio', 'name' => 'bio', 'type' => 'textarea', 'rows' => 4, 'value' => (string) ($e['bio'] ?? ''),
             'hint' => 'Um parágrafo sobre o streamer. Na home corta em 180 letras.']) ?></div>
@@ -61,7 +61,7 @@ if ($e) {
             <label class="adm-label" for="f-photos">Fotos</label>
             <input type="file" id="f-photo-files" name="photo_files[]" accept="image/png,image/webp,image/jpeg" multiple>
             <details class="adm-imagem-url" style="margin-top:.4rem;"><summary>ou colar links (um por linha)</summary>
-                <textarea class="field mono" id="f-photos" name="photos" rows="3" placeholder="/assets/img/streamers/hardo-1.webp"><?= e($photos) ?></textarea>
+                <textarea class="field mono" id="f-photos" name="photos" rows="3" placeholder="/assets/img/streamers/foto-1.webp"><?= e($photos) ?></textarea>
             </details>
             <small class="adm-hint">Galeria da página do streamer. Envie do computador (PNG, JPG ou WEBP, até 5 MB cada); as enviadas somam às que já estão. Link do Discord expira, Google Drive e GitHub não servem.</small>
         </div>
@@ -76,7 +76,7 @@ if ($e) {
             </div>
             <small class="adm-hint">Preencha só as que existem: aparece um botão para cada uma. Só http/https.</small>
         </div>
-        <?= admin_campo(['label' => 'Cupom de desconto vinculado', 'name' => 'coupon_code', 'value' => (string) ($e['coupon_code'] ?? ''), 'attrs' => 'maxlength="40"', 'placeholder' => 'EX: HARDO15',
+        <?= admin_campo(['label' => 'Cupom de desconto vinculado', 'name' => 'coupon_code', 'value' => (string) ($e['coupon_code'] ?? ''), 'attrs' => 'maxlength="40"', 'placeholder' => 'EX: STREAMER15',
             'hint' => 'Cupom criado na tela Cupons. Quem usa esse cupom OU clica em Apoiar conta o cachê pro streamer.']) ?>
         <?= admin_campo(['label' => 'Ordem', 'name' => 'sort_order', 'type' => 'number', 'value' => (string) (int) ($e['sort_order'] ?? 0), 'hint' => 'Menor aparece primeiro.']) ?>
         <div class="adm-span-2" style="display:flex; gap:1.5rem; flex-wrap:wrap;">
