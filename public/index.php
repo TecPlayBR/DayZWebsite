@@ -1694,6 +1694,10 @@ $config['mercado_pago'] = $mpCfg;
         \App\Database::query("DELETE FROM wishlist WHERE id = ?", [(int)$exists]);
         $action = 'removed';
     } else {
+        // So entra pacote que existe e esta a venda. Antes qualquer texto virava linha nova,
+        // sem teto: um jogador logado enchia a tabela (e a cota de disco do banco) em laco.
+        $pkgExiste = \App\Database::fetchColumn("SELECT 1 FROM packages WHERE id = ? AND enabled = 1 LIMIT 1", [$pkg]);
+        if (!$pkgExiste) { http_response_code(400); header('Content-Type: application/json'); die(json_encode(['ok' => false])); }
         \App\Database::query(
             "INSERT INTO wishlist (steam_id, package_id) VALUES (?, ?)",
             [$steamId, $pkg]
@@ -1826,6 +1830,10 @@ $idadeMensagem = fn (array $r): string => preg_replace('/[^a-z_]/', '', (string)
     $steamId = \App\SteamAuth::steamId();
     $return  = $idadeReturnSeguro((string) ($_POST['return'] ?? '/'));
     $motivo  = ($_POST['motivo'] ?? '') === 'caixa' ? 'caixa' : 'comprar';
+    // Cada aceite grava 3 linhas (termos, privacidade, idade). Sem teto, um jogador em laco
+    // enchia a tabela consents. 20 por hora nao atrapalha ninguem de verdade.
+    $rlC = \App\RateLimit::check('idade-consentir:' . $steamId, 20, 3600);
+    if (empty($rlC['allowed'])) { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return) . '&erro=limite'); exit; }
     if (empty($_POST['terms_ok'])) { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return) . '&erro=termos'); exit; }
     if (\App\AgeVerification::statusDe($steamId) === 'desconhecido') { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return)); exit; }
     \App\AgeVerification::consentirTudo($steamId, __('idade.terms_label'));
@@ -1838,6 +1846,9 @@ $idadeMensagem = fn (array $r): string => preg_replace('/[^a-z_]/', '', (string)
     $steamId = \App\SteamAuth::steamId();
     $return  = $idadeReturnSeguro((string) ($_POST['return'] ?? '/'));
     $motivo  = ($_POST['motivo'] ?? '') === 'caixa' ? 'caixa' : 'comprar';
+    // Cada declaracao grava 1 linha em age_verifications e 3 em consents. Mesmo teto do aceite.
+    $rlD = \App\RateLimit::check('idade-declarar:' . $steamId, 20, 3600);
+    if (empty($rlD['allowed'])) { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return) . '&erro=limite'); exit; }
     if (empty($_POST['terms_ok'])) { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return) . '&erro=termos'); exit; }
     // 20/10/2026: declaracao propria de maioridade, conferida aqui (o required do navegador se pula).
     if (empty($_POST['adulto_ok'])) { header('Location: /idade?motivo=' . $motivo . '&return=' . rawurlencode($return) . '&erro=adulto'); exit; }

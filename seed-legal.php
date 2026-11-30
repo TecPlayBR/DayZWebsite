@@ -1,13 +1,17 @@
 <?php
 // ============================================================
 // Seed das paginas legais (Termos, Privacidade, Reembolso, FAQ).
-// Rode UMA VEZ pela linha de comando (ou via web protegido):
+// Rode UMA VEZ pela linha de comando:
 //   php seed-legal.php
 // Os textos sao TEMPLATE INICIAL. Recomenda-se revisao por advogado
 // antes de colocar em producao com publico real.
+// So linha de comando: pelo navegador, qualquer visitante trocaria os Termos e a Politica
+// publicados pelo modelo, sem guardar a versao anterior (page_versions). Hoje o caminho
+// certo para aplicar o modelo e o painel (/admin/eca, PaginasLegais).
 // ============================================================
 
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $ROOT = __DIR__;
 require $ROOT . '/src/Database.php';
 
