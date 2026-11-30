@@ -51,6 +51,14 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 $logado = \App\Auth::check();
+// Mesmo filtro do /admin: admin apagado, rebaixado ou com a senha trocada nao usa a sessao
+// antiga pra rodar migration. Banco fora do ar: segue, a tela ja mostra o erro do banco.
+if ($logado) {
+    try {
+        \App\Database::init($config['db']);
+        if (!\App\Auth::sessaoAindaValida()) { \App\Auth::logout(); $logado = false; }
+    } catch (\Throwable $e) { /* banco indisponivel: o bloco abaixo mostra o erro */ }
+}
 $user   = \App\Auth::user();
 $souSuper = $logado && (($user['role'] ?? '') === 'super_admin');
 
