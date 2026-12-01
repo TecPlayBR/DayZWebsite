@@ -136,6 +136,13 @@ DayZWebsite/        ← o que você baixou e extraiu
 inteira, vai virar `public_html/public/` e o site não sobe. Mesma coisa se arrastar a pasta
 `DayZWebsite` inteira.
 
+> **Plano B, quando a hospedagem não deixa nada fora da pasta pública** (algumas contas
+> compartilhadas): suba o projeto inteiro DENTRO da pasta pública, mantendo a pasta `public/`, e
+> junto o arquivo `.htaccess` que fica na raiz do template. Ele manda todo acesso para `public/`,
+> então `config/`, `src/` e `storage/` não ficam visíveis pela internet. Precisa de `mod_rewrite`
+> ligado (o padrão da Hostinger). Depois de subir, confira: `seudominio.com/config/config.php`
+> tem que dar página de erro do site, nunca o conteúdo do arquivo.
+
 #### Passo 1: descubra onde fica a sua pasta pública
 
 Conecte no FTP e olhe o que aparece. Na Hostinger existem **dois layouts diferentes**:
