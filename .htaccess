@@ -1,0 +1,43 @@
+# ============================================================
+# Tecplay DayZ Website - .htaccess raiz (Hostinger compartilhado)
+# ============================================================
+# Em hospedagens onde DocumentRoot eh raiz FTP (Hostinger Business),
+# esse .htaccess faz rewrite virtual: tudo cai em public/.
+# Em VPS proprio: configurar DocumentRoot direto pra public/ e deletar este.
+# ============================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # WebP-on-the-fly: ANTES do rewrite pra /public/ porque %{DOCUMENT_ROOT}
+    # aponta pra raiz FTP. Se browser suporta WebP E o arquivo .webp existe,
+    # serve ele mas mantem a URL .png/.jpg original (transparente pro client).
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+    RewriteCond %{DOCUMENT_ROOT}/public/$1.webp -f
+    RewriteRule ^(.+)\.(png|jpe?g)$ public/$1.webp [T=image/webp,L]
+
+    # Se a URL ja comeca com public/, deixa passar (evita loop)
+    RewriteCond %{REQUEST_URI} ^/public/
+    RewriteRule ^ - [L]
+
+    # Pasta raiz "/" -> public/index.php
+    RewriteRule ^$ public/index.php [L]
+
+    # Qualquer outra URL -> public/<URL>
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Vary: Accept pro proxy/CDN nao cachear errado quando servir .webp via Accept
+<IfModule mod_headers.c>
+    <FilesMatch "\.(png|jpe?g)$">
+        Header append Vary "Accept"
+    </FilesMatch>
+</IfModule>
+
+# Bloqueia acesso direto a arquivos sensiveis
+<FilesMatch "^(composer\.json|composer\.lock|\.env|\.git.*|schema\.sql)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
