@@ -111,7 +111,8 @@ if ($souSuper) {
     }
 }
 
-// Versao do template, se o CHANGELOG.md subiu junto
+// Versao do template, se o CHANGELOG.md subiu junto. So o super_admin ve (o cabecalho
+// desta tela aparece para qualquer visitante, e a versao diz quais correcoes o site tem).
 $versao = '';
 if (is_readable($ROOT . '/CHANGELOG.md')) {
     $cab = (string) @file_get_contents($ROOT . '/CHANGELOG.md', false, null, 0, 2048);
@@ -239,7 +240,7 @@ footer b{color:var(--brand-2)}
     </script>
     <div class="brand-txt">
         <h1>ATUALIZAÇÃO</h1>
-        <p>DayZ Website Template<?= $versao ? '<span class="pill">' . htmlspecialchars($versao) . '</span>' : '' ?></p>
+        <p>DayZ Website Template<?= ($souSuper && $versao) ? '<span class="pill">' . htmlspecialchars($versao) . '</span>' : '' ?></p>
     </div>
 </header>
 
